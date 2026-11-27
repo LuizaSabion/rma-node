@@ -64,6 +64,30 @@ export default function TestesPage() {
                     </Link>
                 </div>
 
+                {/* Teste 3 - Global */}
+                {process.env.NEXT_PUBLIC_ENABLE_ERROR_TESTS === 'true' && (
+                    <div className="rounded-lg border bg-white p-6">
+                        <h2 className="mb-2 text-lg font-semibold">
+                            Teste 3 - Erro crítico global
+                        </h2>
+
+                        <p className="mb-4 text-sm text-gray-600">
+                            Simula uma falha crítica no layout
+                            principal do RMA Zenith.
+                        </p>
+
+                        <button
+                            onClick={() => {
+                                window.location.href =
+                                    '/sinistro/testes?testeGlobal=true';
+                            }}
+                            className="rounded-md bg-orange-600 px-4 py-2 text-white hover:bg-orange-700"
+                        >
+                            Simular erro global
+                        </button>
+                    </div>
+                )}
+
             </div>
         </main>
     );
