@@ -3,6 +3,9 @@ import z from 'zod';
 export const sinistroSchema = z.object({
   cliente: z.string().trim().min(3, 'Informe o nome do cliente (mínimo 3 letras).'),
   dispositivo: z.string().trim().min(1, 'Informe o modelo do dispositivo.'),
+  tipoDispositivo: z.enum(['FONE_COM_FIO', 'CELULAR', 'FONE_BLUETOOTH', 'NOTEBOOK'], {
+    message: 'Selecione o tipo de aparelho para definir a garantia.',
+  }),
   numeroSerie: z
     .string()
     .trim()

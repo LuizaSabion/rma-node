@@ -27,6 +27,7 @@ export function SinistroUpdateDialog({ isOpen, onOpenChange, sinistroEdit, onFee
       form.reset({
         cliente: sinistroEdit.cliente,
         dispositivo: sinistroEdit.dispositivo,
+        tipoDispositivo: sinistroEdit.tipoDispositivo ?? ('' as SinistroFormData['tipoDispositivo']),
         numeroSerie: sinistroEdit.numeroSerie,
         tipoDefeito: sinistroEdit.tipoDefeito,
         descricaoDefeito: sinistroEdit.descricaoDefeito,
@@ -63,6 +64,9 @@ export function SinistroUpdateDialog({ isOpen, onOpenChange, sinistroEdit, onFee
         <form id="form-sinistro-update" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <SinistroFormFields control={form.control} disabled={isBusy} />
 
+          {!state.success && state.message && (
+            <p role="alert" className="text-sm text-destructive">{state.message}</p>
+          )}
           <DialogFooter className="pt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

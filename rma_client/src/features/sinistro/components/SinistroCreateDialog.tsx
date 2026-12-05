@@ -18,6 +18,7 @@ import { SinistroFormFields } from './SinistroFormFields';
 const valoresVazios: SinistroFormData = {
   cliente: '',
   dispositivo: '',
+  tipoDispositivo: '' as SinistroFormData['tipoDispositivo'],
   numeroSerie: '',
   tipoDefeito: '' as SinistroFormData['tipoDefeito'],
   descricaoDefeito: '',
@@ -60,11 +61,14 @@ export function SinistroCreateDialog({ isOpen, onOpenChange, onFeedback }: Sinis
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[680px]">
         <DialogHeader>
           <DialogTitle>Novo pedido de garantia</DialogTitle>
-          <DialogDescription>O pedido entra na fila como &quot;Aberto&quot;.</DialogDescription>
+          <DialogDescription>O pedido aguarda a conferência do comprovante de garantia.</DialogDescription>
         </DialogHeader>
         <form id="form-sinistro-create" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <SinistroFormFields control={form.control} disabled={isBusy} />
 
+          {!state.success && state.message && (
+            <p role="alert" className="text-sm text-destructive">{state.message}</p>
+          )}
           <DialogFooter className="pt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

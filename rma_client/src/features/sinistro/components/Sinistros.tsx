@@ -18,7 +18,6 @@ import {
 import { AlertCircle, CheckCircle2, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { concluirReparo, enviarLaboratorio } from '../api/sinistro.actions';
-import { SinistroFormData } from '../schema/sinistro.schema';
 import { Estatisticas, Feedback, InitialActionSinistroState, Sinistro, StatusSinistro } from '../type/sinistro.type';
 import { EstatisticasCards } from './EstatisticasCards';
 import { LaudoDialog } from './LaudoDialog';
@@ -284,7 +283,7 @@ export default function SinistrosPages({ sinistros, estatisticas, usuario, tecni
       <SinistroUpdateDialog
         isOpen={isUpdateOpen}
         onOpenChange={setIsUpdateOpen}
-        sinistroEdit={selectedSinistro as (SinistroFormData & { id: string }) | null}
+        sinistroEdit={selectedSinistro}
         onFeedback={handleFeedback}
       />
 

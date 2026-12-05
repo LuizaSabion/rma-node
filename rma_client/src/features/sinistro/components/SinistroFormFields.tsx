@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Control, Controller } from 'react-hook-form';
 import { SinistroFormData } from '../schema/sinistro.schema';
-import { NOMES_DEFEITO, NOMES_SEVERIDADE, Severidade, TipoDefeito } from '../type/sinistro.type';
+import { NOMES_DEFEITO, NOMES_SEVERIDADE, NOMES_TIPO_DISPOSITIVO, Severidade, TipoDefeito, TipoDispositivo } from '../type/sinistro.type';
 
 export const selectClassName =
   'h-9 w-full rounded-md border border-input bg-white px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive';
@@ -46,6 +46,24 @@ export function SinistroFormFields({ control, disabled }: { control: Control<Sin
           )}
         />
       </div>
+
+      <Controller
+        name="tipoDispositivo"
+        control={control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="tipoDispositivo">Tipo de aparelho</FieldLabel>
+            <select {...field} id="tipoDispositivo" className={selectClassName}
+              disabled={disabled} aria-invalid={fieldState.invalid}>
+              <option value="">Selecione</option>
+              {(Object.keys(NOMES_TIPO_DISPOSITIVO) as TipoDispositivo[]).map((tipo) => (
+                <option key={tipo} value={tipo}>{NOMES_TIPO_DISPOSITIVO[tipo]}</option>
+              ))}
+            </select>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Controller

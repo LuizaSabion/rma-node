@@ -1,5 +1,3 @@
-import { SinistroFormData } from '../schema/sinistro.schema';
-
 // ETAPA 1 - Novo estado sincronizado com API e Prisma.
 export type StatusSinistro = 'PENDENTE_COMPROVACAO' | 'ABERTO' | 'EM_LABORATORIO' | 'EM_REPARO' | 'REPARADO' | 'SUBSTITUIDO' | 'REPROVADO';
 export type TipoDefeito = 'TELA' | 'BATERIA' | 'PLACA' | 'CONECTOR' | 'SOFTWARE';
@@ -60,7 +58,7 @@ export type Feedback = { type: 'success' | 'error'; message: string };
 export interface SinistroFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  sinistroEdit: (SinistroFormData & { id: string }) | null;
+  sinistroEdit: SinistroRead | null;
   onFeedback: (feedback: Feedback) => void;
 }
 
