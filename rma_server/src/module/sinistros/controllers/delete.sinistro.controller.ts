@@ -1,4 +1,4 @@
-import { CommandBus } from '@nestjs/cqrs';
+import { Perfis } from '../../auth/auth.roles';import { CommandBus } from '@nestjs/cqrs';
 import { ExcluirSinistroCommand } from '../commands/excluir-sinistro.command';
 import { Controller, Delete, HttpCode, Param } from '@nestjs/common';
 // ETAPA 3 - Bloqueio RBAC no backend, nunca apenas no botao da tela.

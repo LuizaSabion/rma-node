@@ -1,3 +1,4 @@
+﻿import { Perfis } from '../../auth/auth.roles';
 import { CommandBus } from '@nestjs/cqrs';
 import { EnviarLaboratorioCommand } from '../commands/enviar-laboratorio.command';
 import { Controller, Param, Patch } from '@nestjs/common';
@@ -15,3 +16,4 @@ export class EnviarLaboratorioController {
     return await this.commandBus.execute(new EnviarLaboratorioCommand(id));
   }
 }
+
