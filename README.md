@@ -302,3 +302,82 @@ Os volumes persistentes preservam os dados da instalação.
 ## Considerações finais
 
 A integração entre Next.js, Sentry e GlitchTip permite identificar falhas, investigar suas causas e oferecer uma experiência de recuperação mais amigável ao usuário.
+
+## Último trabalho avaliativo — CQRS
+
+O módulo principal `rma_server/src/module/sinistros` foi refatorado com `@nestjs/cqrs` para separar escrita de leitura. As URLs, regras de domínio, permissões, esquema Prisma e componentes visuais existentes foram preservados na refatoração. Não há necessidade de um segundo banco nem de Event Sourcing.
+
+```text
+sinistros/
+├── commands/       # 10 contratos de entrada e respectivos handlers
+├── queries/        # 3 contratos de consulta, handlers e projeção
+├── dtos/           # contratos HTTP de entrada e modelos de leitura
+├── controllers/    # encaminham para CommandBus ou QueryBus
+├── domain/         # entidades, portas e objetos de valor
+├── infrastructure/# persistência e mapeamento de domínio
+└── sinistros.module.ts
+```
+
+### Fluxo de escrita
+
+```mermaid
+flowchart TD
+    A[Next.js: ação de escrita] --> B[Controller e autorização]
+    B --> C[CommandBus]
+    C --> D[Command Handler]
+    D --> E[Validação de domínio e persistência]
+    E --> F[Prisma e PostgreSQL]
+    F --> G[Retorno ID ou void]
+    G --> H[Next.js: revalidação e consulta separada]
+```
+
+### Fluxo de leitura
+
+```mermaid
+flowchart TD
+    A[Next.js: consulta] --> B[Controller GET]
+    B --> C[QueryBus]
+    C --> D[Query Handler]
+    D --> E[Prisma: consulta ou agregação]
+    E --> F[Projeção Read DTO]
+    F --> G[Next.js: exibição]
+```
+
+| Command | Método e rota relativa a `/v1/sinistro` | Retorno |
+| --- | --- | --- |
+| AbrirSinistro | POST / | ID |
+| CorrigirDadosSinistro | PUT /:id | ID |
+| ExcluirSinistro | DELETE /:id | 204 sem corpo |
+| EnviarLaboratorio | PATCH /:id/enviar-laboratorio | ID |
+| EmitirLaudo | PATCH /:id/laudo | ID |
+| ConcluirReparo | PATCH /:id/concluir-reparo | ID |
+| AnexarComprovante | POST /:id/comprovante | ID |
+| ConferirGarantia | PATCH /:id/conferir-garantia | ID |
+| AtribuirTecnico | POST /:id/atribuir-tecnico | ID |
+| TransferirTecnico | POST /:id/transferir-tecnico | ID |
+
+| Query | Rota GET | Projeção |
+| --- | --- | --- |
+| ListarSinistrosResumo | / | SinistroSummaryDto[] |
+| BuscarSinistroPorId | /:id | SinistroReadDto |
+| ConsultarEstatisticas | /estatisticas | EstatisticasReadDto |
+
+Os IDs são strings no corpo da resposta HTTP. As consultas projetam os campos explicitamente, sem reconstruir a entidade de domínio ou expor bytes dos comprovantes. A listagem mantém os campos usados pelos diálogos já existentes, por isso o DTO de resumo possui a mesma forma do DTO detalhado nesta versão. O repositório de leitura do domínio continua sendo usado pelos comandos para validar invariantes; as consultas de tela utilizam Prisma diretamente. Os antigos services e use cases do módulo foram removidos. No Next.js, `sinistro.actions.ts` retorna `ActionState<SinistroCommandResult>` e `fetch.sinistros.ts` contém as consultas separadas. Após laudo ou conferência, uma nova consulta recupera o status para exibir a mensagem adequada.
+
+### Instalação e verificação
+
+Na pasta `rma_server`, execute `npm install` (necessário para instalar CQRS e atualizar o lockfile), `npx prisma generate` e `npm run build`. Configure o `.env` local conforme a documentação existente e inicie com `npm run dev`. Na pasta `rma_client`, execute `npm install`, `npm run build` e `npm run dev`. Não copie credenciais para o Git.
+
+### Roteiro de testes manuais
+
+- Atendente: cadastrar pedido; verificar retorno ID e GET de detalhe; corrigir dados; enviar comprovante válido; rejeitar arquivo inválido; conferir garantia válida e vencida; enviar ao laboratório apenas quando permitido.
+- Técnico: assumir chamado; impedir emissão de laudo por terceiro; emitir laudo; verificar aviso de substituição automática; concluir reparo; impedir transições inválidas.
+- Administrador: transferir responsável com justificativa; verificar registro de movimentação; impedir transferências indevidas.
+- Consultas: comparar listagem, detalhe e estatísticas; conferir filtros, autenticação e ausência de bytes de comprovante; verificar que GET não modifica o banco.
+- Regressão: testar exclusão permitida e bloqueada, atualização de tela, mensagens de erro e integração GlitchTip existente.
+
+Verificação realizada na preparação do ZIP: análise sintática TypeScript/TSX e resolução de imports relativos (114 arquivos). Instalação de dependências, compilação completa, testes com PostgreSQL e GlitchTip ainda precisam ser executados: o acesso ao registry npm não estava disponível e o lockfile do servidor não pôde ser atualizado neste ambiente.
+
+### Entrega no GitHub
+
+Na cópia Git original, crie a branch `refactor/cqrs`, aplique os arquivos desta versão (incluindo remoção das pastas antigas), instale as dependências e faça os testes. Depois revise `git status`, faça commit e envie `git push -u origin refactor/cqrs`. O ZIP não contém metadados Git e não cria a branch remotamente.
