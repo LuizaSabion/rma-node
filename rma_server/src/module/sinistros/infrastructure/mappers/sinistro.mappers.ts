@@ -1,6 +1,5 @@
 import { Sinistro as PrismaSinistro } from '@prisma/client';
-import { SinistroRequest } from '../../application/dto/sinistro.dto.request';
-import { SinistroResponse } from '../../application/dto/sinistro.dto.response';
+import { SinistroRequest } from '../../dtos/sinistro.dto.request';
 import { ComprovanteResumo, SinistroEntity } from '../../domain/entity/sinistro.entity';
 
 // ETAPA 2 - A consulta traz apenas metadados do documento (nunca o arquivo binario).
@@ -70,40 +69,4 @@ export class SinistroMapper {
     };
   }
 
-  static toSinistroResponseFromSinistroEntity(sinistroEntity: SinistroEntity): SinistroResponse {
-    return {
-      id: sinistroEntity.props.id,
-      cliente: sinistroEntity.props.cliente,
-      dispositivo: sinistroEntity.props.dispositivo,
-      tipoDispositivo: sinistroEntity.props.tipoDispositivo,
-      motivoReprovacao: sinistroEntity.props.motivoReprovacao,
-      numeroSerie: sinistroEntity.props.numeroSerie.value,
-      tipoDefeito: sinistroEntity.props.tipoDefeito.value,
-      tipoDefeitoNome: sinistroEntity.props.tipoDefeito.nome,
-      // ETAPA 2 - Metadados de garantia para orientar a conferencia na interface.
-      // ETAPA 3 - Relacionamento usado para impedir laudos de terceiros.
-      tecnicoResponsavelId: sinistroEntity.props.tecnicoResponsavelId,
-      tecnicoResponsavelNome: sinistroEntity.props.tecnicoResponsavelNome,
-      comprovanteAnexado: Boolean(sinistroEntity.props.comprovante),
-      comprovanteNome: sinistroEntity.props.comprovante?.nomeArquivo ?? null,
-      comprovanteConferidoEm: sinistroEntity.props.comprovante?.confirmadoEm ?? null,
-      dataCompra: sinistroEntity.props.comprovante?.dataCompra ?? null,
-      dataVencimento: sinistroEntity.props.comprovante?.dataVencimento ?? null,
-      prazoGarantiaMeses: sinistroEntity.props.comprovante?.prazoGarantiaMeses ?? null,
-      descricaoDefeito: sinistroEntity.props.descricaoDefeito,
-      severidade: sinistroEntity.props.severidade.value,
-      status: sinistroEntity.props.status.value,
-      laudo: sinistroEntity.props.laudo ?? '',
-      createdAt: sinistroEntity.props.createdAt,
-      updateAt: sinistroEntity.props.updateAt,
-    };
-  }
-
-  static toListSinistroResponseFromListSinistroEntity(entities: SinistroEntity[]): SinistroResponse[] {
-    return entities.map((entity) => this.toSinistroResponseFromSinistroEntity(entity));
-  }
-
-  static toListSinistroEntityFromListSinistro(rawList: SinistroComResumoComprovante[]): SinistroEntity[] {
-    return rawList.map((raw) => this.toSinistroEntityFromSinistroPrisma(raw));
-  }
 }
