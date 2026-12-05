@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
 // ETAPA 3 - Reutilizamos o mesmo transporte autenticado, inclusive nos uploads.
@@ -12,7 +12,7 @@ async function enviar(url: string, method: string, mensagemOk: string, body?: un
   try {
     const response = await apiAutenticada(url.replace('http://localhost:8000/v1', ''), {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
 
@@ -34,7 +34,7 @@ async function enviar(url: string, method: string, mensagemOk: string, body?: un
     console.error('ERRO DETALHADO DO FETCH:', error.cause || error);
     return {
       success: false,
-      message: 'falha na conexão com o servidor',
+      message: 'falha na conexÃ£o com o servidor',
     };
   }
 }
@@ -59,16 +59,16 @@ export async function updateSinistro(
 }
 
 export async function deleteSinistro(prevState: ActionState, id: string): Promise<ActionState<SinistroCommandResult>> {
-  return enviar(`${API_URL}/${id}`, 'DELETE', 'Sinistro excluído');
+  return enviar(`${API_URL}/${id}`, 'DELETE', 'Sinistro excluÃ­do');
 }
 
 export async function enviarLaboratorio(prevState: ActionState, id: string): Promise<ActionState<SinistroCommandResult>> {
-  return enviar(`${API_URL}/${id}/enviar-laboratorio`, 'PATCH', 'Aparelho enviado ao laboratório');
+  return enviar(`${API_URL}/${id}/enviar-laboratorio`, 'PATCH', 'Aparelho enviado ao laboratÃ³rio');
 }
 
-// ETAPA 1 - A conclusão possui uma ação própria, sem enviar status arbitrário.
+// ETAPA 1 - A conclusÃ£o possui uma aÃ§Ã£o prÃ³pria, sem enviar status arbitrÃ¡rio.
 export async function concluirReparo(prevState: ActionState, id: string): Promise<ActionState<SinistroCommandResult>> {
-  return enviar(`${API_URL}/${id}/concluir-reparo`, 'PATCH', 'Reparo concluído com sucesso');
+  return enviar(`${API_URL}/${id}/concluir-reparo`, 'PATCH', 'Reparo concluÃ­do com sucesso');
 }
 
 export async function emitirLaudo(
@@ -91,16 +91,17 @@ export async function anexarComprovante(id: string, form: FormData): Promise<Act
   }
 }
 
-// ETAPA 2 - A conferência é uma ação separada para não aprovar NF automaticamente.
+// ETAPA 2 - A conferÃªncia Ã© uma aÃ§Ã£o separada para nÃ£o aprovar NF automaticamente.
 export async function conferirGarantia(id: string): Promise<ActionState<SinistroCommandResult>> {
   return enviar(`${API_URL}/${id}/conferir-garantia`, 'PATCH', 'Garantia conferida.');
 }
 
 // ETAPA 3 - Atribuicao ou transferencia com checagem RBAC no servidor.
 export async function atribuirTecnico(id: string, tecnicoId: string): Promise<ActionState<SinistroCommandResult>> {
-  return enviar(`${API_URL}/${id}/atribuir-tecnico`, 'POST', 'Responsável técnico atribuído.', { tecnicoId });
+  return enviar(`${API_URL}/${id}/atribuir-tecnico`, 'POST', 'ResponsÃ¡vel tÃ©cnico atribuÃ­do.', { tecnicoId });
 }
 
 export async function transferirTecnico(id: string, tecnicoId: string, justificativa: string): Promise<ActionState<SinistroCommandResult>> {
-  return enviar(`${API_URL}/${id}/transferir-tecnico`, 'POST', 'Responsável técnico transferido.', { tecnicoId, justificativa });
+  return enviar(`${API_URL}/${id}/transferir-tecnico`, 'POST', 'ResponsÃ¡vel tÃ©cnico transferido.', { tecnicoId, justificativa });
 }
+
