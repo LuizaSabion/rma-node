@@ -1,5 +1,7 @@
 'use client';
 
+import { buscarSinistroPorId } from '../api/fetch.sinistros';
+
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,11 +65,12 @@ export function ComprovanteDialog({ isOpen, onOpenChange, sinistro, onFeedback }
         setConferido(true);
         onOpenChange(false);
       }
+      const atual = resposta.success && resposta.data ? await buscarSinistroPorId(resposta.data).catch(() => null) : null;
       onFeedback({
         type: resposta.success ? 'success' : 'error',
-        message: resposta.success && resposta.data?.status === 'REPROVADO'
-          ? (resposta.data.motivoReprovacao ?? 'Garantia vencida: pedido reprovado.')
-          : (resposta.message ?? ''),
+        message: resposta.success && atual?.status === 'REPROVADO'
+          ? (atual.motivoReprovacao ?? 'Garantia vencida: pedido reprovado.')
+          : (resposta.success && !atual ? 'Garantia conferida. Atualize a página para verificar o resultado.' : resposta.message ?? ''),
       });
     } finally { setConfirmando(false); }
   };

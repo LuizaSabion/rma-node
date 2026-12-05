@@ -13,7 +13,7 @@ export const NOMES_TIPO_DISPOSITIVO: Record<TipoDispositivo, string> = {
   NOTEBOOK: 'Notebook (24 meses)',
 };
 
-export type Sinistro = {
+export type SinistroRead = {
   id: string;
   cliente: string;
   dispositivo: string;
@@ -39,6 +39,10 @@ export type Sinistro = {
   createdAt: string;
   updateAt: string | null;
 };
+
+export type SinistroSummary = SinistroRead;
+// Alias de compatibilidade para componentes existentes de exibição.
+export type Sinistro = SinistroRead;
 
 export type Estatisticas = {
   total: number;
@@ -75,7 +79,9 @@ export interface ActionState<T = unknown> {
   errors?: Record<string, string[]>;
 }
 
-export const InitialActionSinistroState: ActionState<Sinistro> = {
+export type SinistroCommandResult = string;
+
+export const InitialActionSinistroState: ActionState<SinistroCommandResult> = {
   state: 0,
   success: false,
   message: '',

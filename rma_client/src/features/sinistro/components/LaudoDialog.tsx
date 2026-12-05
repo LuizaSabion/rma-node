@@ -1,3 +1,4 @@
+import { buscarSinistroPorId } from '../api/fetch.sinistros';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -47,8 +48,10 @@ export function LaudoDialog({ isOpen, onOpenChange, sinistro, onFeedback, usuari
       onOpenChange(false);
       // ETAPA 1 - Mantém o aviso de substituição automática por limite de reparos.
       const decisao = form.getValues('decisao');
-      if (state.data && state.data.status !== decisao) {
-        onFeedback({ type: 'success', message: 'Aparelho já teve muitos reparos: virou substituição automática.' });
+      if (state.data) {
+        buscarSinistroPorId(state.data).then(atual => {
+          onFeedback({ type: 'success', message: atual.status !== decisao ? 'Aparelho já teve muitos reparos: virou substituição automática.' : state.message! });
+        }).catch(() => onFeedback({ type: 'success', message: 'Laudo salvo. Atualize a página para conferir o status.' }));
         return;
       }
     }
